@@ -147,7 +147,6 @@ textarea.f{min-height:76px;resize:vertical}
 .mk-c{width:36px;height:36px;border-radius:50%!important;padding:0!important;border:3px solid #0000!important}.mk-c.on{border-color:#fff!important}.mk-sp{flex:1}.mk-z{min-width:40px;padding:10px 8px!important}
 .mk-area{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;min-height:0;touch-action:none}#mkCv{max-width:100%;max-height:100%;touch-action:none;display:block;cursor:crosshair;transform-origin:50% 50%;will-change:transform}
 .mk-bot .pri{background:var(--teal-md);flex:1}.mk-bot .pul{background:#555}
-#camVid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}.cam-bot .tirar{flex:1;background:var(--lime);font-size:18px;padding:14px}
 body.mk-on{overflow:hidden;touch-action:none}
 .photos .ex .mkb{position:absolute;top:2px;right:2px;background:#000a;color:#fff;border:0;border-radius:6px;font-size:12px;padding:3px 6px}
 .lightbox.show{display:flex}
@@ -211,7 +210,6 @@ body.auth-checking #app>*{visibility:hidden}
   <div class="modal" id="modal" onclick="if(event.target===this)fecharModal()"><div class="sheet" id="sheet"></div></div>
   <div class="lightbox" id="lb" onclick="if(event.target===this||event.target.id==='lbImg'||event.target.classList.contains('x'))this.classList.remove('show')"><button class="x">×</button><button class="nav pv" onclick="lbNav(-1)">‹</button><button class="nav nx" onclick="lbNav(1)">›</button><span class="cnt" id="lbCnt"></span><button class="mkb" id="lbMk" hidden onclick="marcarNoHistorico()">✎ Marcar</button><img id="lbImg" alt=""></div>
   <div class="mk" id="mk"><div class="mk-top"><button class="mk-t on" data-t="seta">↗ Seta</button><button class="mk-t" data-t="elipse">◯ Círculo</button><button class="mk-t" data-t="texto">T Texto</button><span class="mk-sp"></span><button class="mk-c on" data-c="#E53935" style="background:#E53935" title="Vermelho"></button><button class="mk-c" data-c="#FFD600" style="background:#FFD600" title="Amarelo"></button><button class="mk-c" data-c="#00C853" style="background:#00C853" title="Verde"></button><span class="mk-sp"></span><button class="mk-z" onclick="mkZoomBtn(-1)" title="Menos zoom">−</button><button class="mk-z" onclick="mkZoomBtn(0)" title="Tamanho original">1:1</button><button class="mk-z" onclick="mkZoomBtn(1)" title="Mais zoom">+</button></div><div class="mk-area"><canvas id="mkCv"></canvas></div><div class="mk-bot"><button onclick="mkDesfazer()">↶ Desfazer</button><button onclick="mkLimpar()">Limpar</button><button class="pul" onclick="mkFechar(false)">Pular</button><button class="pri" onclick="mkFechar(true)">Salvar</button></div></div>
-  <div class="mk" id="cam"><video id="camVid" autoplay playsinline muted></video><div class="mk-bot cam-bot"><button onclick="camFechar()">Fechar</button><button onclick="camSistema()">Câmera do sistema</button><button class="tirar" onclick="camTirar()">📷 Tirar foto</button></div></div>
   <div class="toast" id="toast"></div>
 </div>
 <!-- câmera: sem "multiple" — no Chrome Android com o seletor de fotos novo, multiple faz ignorar o capture e abre a galeria sem câmera -->
@@ -224,7 +222,7 @@ const SUPABASE_URL='https://fimmjgdwhifsrrbreche.supabase.co';
 const SUPABASE_ANON='sb_publishable_h2ZDZ4oBUEXN9W5Mzp4uJA_O3AR0VcA';
 const BUCKET='obra-fotos';
 const OBRA_ID='menotti';
-const APP_BUILD='20261126-02';
+const APP_BUILD='20261126-01';
 
 const CHECKLIST=[
   {g:'Segurança (NR-35 / NR-18)',itens:[
@@ -982,7 +980,7 @@ function renderModal(){
   <label class="f">${r.acomp?'Observação de hoje':'Descrição'}</label><textarea class="f" placeholder="Descreva o que foi observado…" onchange="reg.descricao=this.value">${esc(r.descricao)}</textarea>
   ${r.tipo==='nc'||r.acomp||r.ckKey?'':`<label class="f" style="display:flex;align-items:center;gap:8px;margin-top:10px"><input type="checkbox" ${r.reconferir?'checked':''} onchange="reg.reconferir=this.checked" style="width:20px;height:20px"> 🔁 Conferir na próxima vistoria</label>`}
   <div class="rec"><button id="btnRec" class="${recorder?'on':''}" onclick="toggleGravacao()">${recorder?'⏹ Parar':'🎙️ Gravar observação'}</button><span class="muted" id="recInfo">${r.audio?'áudio gravado ✓'+(r.audio_path?' (substitui o anterior)':''):r.audio_path?'🎙️ áudio anexado':''}</span></div>
-  <label class="f">Fotos</label><div class="photos">${(r.fotosExist||[]).map(f=>`<span class="ex" onclick="togRemover('${f}')"><img src="${fotoUrl(f)}" class="${r.removidas.includes(f)?'rm':''}"><button class="mkb" onclick="event.stopPropagation();marcarExistente('${f}')">✎</button><small>${r.removidas.includes(f)?'remover ✕':'salva'}</small></span>`).join('')}${(r.pendentes||[]).map(p=>`<span class="ex"><img src="${p}"><small>enviando…</small></span>`).join('')}${r.previews.map((p,i)=>`<img src="${p}" onclick="reg.blobs.splice(${i},1);reg.previews.splice(${i},1);renderModal()" title="toque para remover">`).join('')}<button class="add" onclick="abrirCamera()">📷</button><button class="add" onclick="$('fileGal').click()">🖼️</button></div>
+  <label class="f">Fotos</label><div class="photos">${(r.fotosExist||[]).map(f=>`<span class="ex" onclick="togRemover('${f}')"><img src="${fotoUrl(f)}" class="${r.removidas.includes(f)?'rm':''}"><button class="mkb" onclick="event.stopPropagation();marcarExistente('${f}')">✎</button><small>${r.removidas.includes(f)?'remover ✕':'salva'}</small></span>`).join('')}${(r.pendentes||[]).map(p=>`<span class="ex"><img src="${p}"><small>enviando…</small></span>`).join('')}${r.previews.map((p,i)=>`<img src="${p}" onclick="reg.blobs.splice(${i},1);reg.previews.splice(${i},1);renderModal()" title="toque para remover">`).join('')}<button class="add" onclick="$('fileCam').click()">📷</button><button class="add" onclick="$('fileGal').click()">🖼️</button></div>
   <button class="btn ${r.tipo==='nc'?'red':''}" style="margin-top:16px" onclick="salvarRegistro()">${r.edit?'Salvar alterações':'Salvar registro'}</button>
   <button class="btn sec" style="margin-top:8px" onclick="${r.edit?'fecharModal()':'cancelarRegistro()'}">Cancelar</button>
   ${r.edit?`<button class="btn sec" style="margin-top:14px;color:var(--red);border-color:var(--red)" onclick="excluirRegistroAtivo('${r.edit}')">🗑 Excluir registro</button>`:''}`;
@@ -1009,23 +1007,6 @@ async function addFotos(files){
   for(const f of files){const b=await comprimir(f);if(!reg)return;const mk=await marcarFoto(b);if(!reg)return;reg.blobs.push(mk||b);reg.previews.push(URL.createObjectURL(mk?mk.m:b));renderModal();}
 }
 $('fileCam').addEventListener('change',e=>{addFotos([...e.target.files]);e.target.value='';});
-// Câmera dentro do app (getUserMedia): no celular o seletor de arquivos do Android passou a ignorar o capture e abria a galeria.
-let camStream=null;
-async function abrirCamera(){
-  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$('fileCam').click();return;}
-  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1440}},audio:false});}
-  catch(e){camStream=null;$('fileCam').click();return;}
-  const v=$('camVid');v.srcObject=camStream;$('cam').classList.add('show');document.body.classList.add('mk-on');
-  try{await v.play();}catch(e){}
-}
-function camFechar(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null;}const v=$('camVid');v.srcObject=null;$('cam').classList.remove('show');document.body.classList.remove('mk-on');}
-function camSistema(){camFechar();$('fileCam').click();}
-async function camTirar(){
-  const v=$('camVid');if(!camStream||!v.videoWidth){toast('Câmera ainda carregando');return;}
-  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
-  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
-  camFechar();if(b)addFotos([b]);
-}
 $('fileGal').addEventListener('change',e=>{addFotos([...e.target.files]);e.target.value='';});
 async function toggleGravacao(){
   if(recorder){pararGravacao();return;}

@@ -212,7 +212,8 @@ body.auth-checking #app>*{visibility:hidden}
   <div class="mk" id="mk"><div class="mk-top"><button class="mk-t on" data-t="seta">↗ Seta</button><button class="mk-t" data-t="elipse">◯ Círculo</button><button class="mk-t" data-t="texto">T Texto</button><span class="mk-sp"></span><button class="mk-c on" data-c="#E53935" style="background:#E53935" title="Vermelho"></button><button class="mk-c" data-c="#FFD600" style="background:#FFD600" title="Amarelo"></button><button class="mk-c" data-c="#00C853" style="background:#00C853" title="Verde"></button><span class="mk-sp"></span><button class="mk-z" onclick="mkZoomBtn(-1)" title="Menos zoom">−</button><button class="mk-z" onclick="mkZoomBtn(0)" title="Tamanho original">1:1</button><button class="mk-z" onclick="mkZoomBtn(1)" title="Mais zoom">+</button></div><div class="mk-area"><canvas id="mkCv"></canvas></div><div class="mk-bot"><button onclick="mkDesfazer()">↶ Desfazer</button><button onclick="mkLimpar()">Limpar</button><button class="pul" onclick="mkFechar(false)">Pular</button><button class="pri" onclick="mkFechar(true)">Salvar</button></div></div>
   <div class="toast" id="toast"></div>
 </div>
-<input type="file" id="fileCam" accept="image/*" capture="environment" multiple hidden>
+<!-- câmera: sem "multiple" — no Chrome Android com o seletor de fotos novo, multiple faz ignorar o capture e abre a galeria sem câmera -->
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fileGal" accept="image/*" multiple hidden>
 
 <script>
@@ -221,7 +222,7 @@ const SUPABASE_URL='https://fimmjgdwhifsrrbreche.supabase.co';
 const SUPABASE_ANON='sb_publishable_h2ZDZ4oBUEXN9W5Mzp4uJA_O3AR0VcA';
 const BUCKET='obra-fotos';
 const OBRA_ID='menotti';
-const APP_BUILD='20261119-01';
+const APP_BUILD='20261126-01';
 
 const CHECKLIST=[
   {g:'Segurança (NR-35 / NR-18)',itens:[

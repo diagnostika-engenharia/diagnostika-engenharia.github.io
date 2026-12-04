@@ -104,11 +104,11 @@ textarea{min-height:84px;resize:vertical}
   </div>
   <div id="view">
     <div class="card">
-      <h3>1 · Prancha ou projeto (PDF)</h3>
+      <h3>1 · Prancha ou projeto (PDF ou imagem)</h3>
       <div class="drop" id="drop">
-        <b>Arraste o PDF aqui ou toque para escolher</b>
-        <small>PDF de prancha ou projeto, até 50 MB. Várias páginas e zoom funcionam.</small>
-        <input type="file" id="fpdf" accept="application/pdf,.pdf" style="display:none">
+        <b>Arraste o PDF ou a imagem aqui, ou toque para escolher</b>
+        <small>PDF de prancha ou projeto, ou foto/imagem (JPG, PNG, WebP), até 50 MB. Várias páginas e zoom funcionam.</small>
+        <input type="file" id="fpdf" accept="application/pdf,.pdf,image/*,.jpg,.jpeg,.png,.webp,.gif,.bmp" style="display:none">
       </div>
     </div>
     <div class="card">
@@ -175,7 +175,7 @@ textarea{min-height:84px;resize:vertical}
 const SUPABASE_URL='https://fimmjgdwhifsrrbreche.supabase.co';
 const SUPABASE_ANON='sb_publishable_h2ZDZ4oBUEXN9W5Mzp4uJA_O3AR0VcA';
 const BUCKET='pranchas';
-const APP_BUILD='20261117-04';
+const APP_BUILD='20261204-01';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toast=(m,ms=2600)=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',ms);};
@@ -223,7 +223,7 @@ function init(){
   d.onclick=()=>$('fpdf').click();
   ['dragenter','dragover'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add('over');}));
   ['dragleave','drop'].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove('over');}));
-  d.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>/pdf$/i.test(f.name)||f.type==='application/pdf');if(f)carregarPdf(f);else toast('Solte um arquivo PDF.');});
+  d.addEventListener('drop',e=>{const f=[...e.dataTransfer.files].find(f=>ehPdf(f)||ehImagem(f));if(f)carregarPdf(f);else toast('Solte um PDF ou uma imagem (JPG, PNG).');});
   $('fpdf').onchange=e=>{if(e.target.files[0])carregarPdf(e.target.files[0]);};
   $('fdwg').onchange=e=>{dwgFile=e.target.files[0]||null;};
   $('bMarcar').onclick=abrirEditor;
@@ -246,17 +246,37 @@ async function carregarProjetos(){
   sel.onchange=()=>{localStorage.setItem('pranchas_proj',sel.value);habilitar();};
 }
 function habilitar(){$('bMarcar').disabled=!(pdfBytes&&$('proj').value);}
-async function carregarPdf(f){
-  if(f.size>50*1024*1024){toast('PDF maior que 50 MB.');return;}
-  busy(true,'Abrindo o PDF…');
+const ehPdf=f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf';
+const ehImagem=f=>/^image\//.test(f.type)||/\.(jpe?g|png|webp|gif|bmp)$/i.test(f.name);
+// imagem (foto de prancha, print) → PDF de 1 página do tamanho da imagem, para o fluxo seguir igual
+async function imagemParaPdf(f){
+  const url=URL.createObjectURL(f);
   try{
-    pdfBytes=new Uint8Array(await f.arrayBuffer());pdfName=f.name;
+    const img=await new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(new Error('imagem inválida'));i.src=url;});
+    const MAX=4000;const k=Math.min(1,MAX/Math.max(img.naturalWidth,img.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);
+    const jpg=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));
+    const doc=await PDFLib.PDFDocument.create();
+    const im=await doc.embedJpg(new Uint8Array(await jpg.arrayBuffer()));
+    // página em pontos: lado maior = 1190 pt (A3 ≈ 1190×842), mantendo a proporção
+    const k2=1190/Math.max(c.width,c.height);const W=c.width*k2,H=c.height*k2;
+    doc.addPage([W,H]).drawImage(im,{x:0,y:0,width:W,height:H});
+    return await doc.save();
+  }finally{URL.revokeObjectURL(url);}
+}
+async function carregarPdf(f){
+  if(f.size>50*1024*1024){toast('Arquivo maior que 50 MB.');return;}
+  const img=ehImagem(f)&&!ehPdf(f);
+  busy(true,img?'Convertendo a imagem…':'Abrindo o PDF…');
+  try{
+    pdfBytes=img?await imagemParaPdf(f):new Uint8Array(await f.arrayBuffer());pdfName=img?f.name.replace(/\.[^.]+$/,'')+'.pdf':f.name;
     pdfDoc=await pdfjsLib.getDocument({data:pdfBytes.slice()}).promise;
     pageCount=pdfDoc.numPages;pageNum=1;marks={};undoStack=[];pageViewports={};
     const d=$('drop');d.classList.add('ok');d.querySelector('b').textContent=`✅ ${f.name}`;d.querySelector('small').textContent=`${pageCount} página${pageCount>1?'s':''} · ${(f.size/1024/1024).toFixed(1)} MB · toque para trocar`;
     habilitar();
     identificarProjeto(f.name).catch(e=>console.warn('identificação',e));
-  }catch(e){console.error(e);pdfBytes=null;toast('Não consegui abrir esse PDF.');}
+  }catch(e){console.error(e);pdfBytes=null;toast(img?'Não consegui ler essa imagem.':'Não consegui abrir esse PDF.');}
   busy(false);
 }
 // Lê o texto do PDF (carimbo) e do nome do arquivo e acha o projeto na lista de fin_projetos.

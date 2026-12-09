@@ -128,9 +128,9 @@ const NADA={m:0,por:{},leg:0,step:{}}, est=k=>st[k]||NADA, CINZA=new THREE.Color
 // conforme fotos de drone de 19/10 — distribuição por faixa A CONFIRMAR na documentação), 1 = reboco/emboço cinza após a remoção,
 // 2 = regularização (cimentício claro), 3 = fundo preparador (branco acinzentado), 4/5 = revestimento novo (cor final a confirmar com a AAM).
 const REAL={pastMost:'#b8963f',pastVerde:'#3f5a3c',reboco:'#8e8c86',trat:'#b5b2aa',fundo:'#dedbd3',novo:'#c9c4b6'};
-// Regra do Rogério (09/12/2026, drone): nas fachadas Oposta e Piscina os panos das pontas são verde-escuro e os 3 do meio mostarda.
-// Oposta: pontas b1–b4 e b8–b11; meio b5, b6, b7. Piscina: pontas t1–t2 e t6–t7; meio t3, t4, t5. Laterais (r3, f3) mantidas como estavam, a confirmar.
-const PAST_VERDE=new Set(['b1','b2','b3','b4','b8','b9','b10','b11','t1','t2','t6','t7','r3','f3']);
+// Regra do Rogério (09/12/2026, foto do topo): Oposta simétrica em torno do pano central b6 (verde):
+// b1 V | b2 b3 b4 M | b5 V | b6 V | b7 V | b8 b9 b10 M | b11 V. Piscina (geometria diferente): pontas t1–t2 e t6–t7 V, meio M — a confirmar. Laterais r3/f3 a confirmar.
+const PAST_VERDE=new Set(['b1','b5','b6','b7','b11','t1','t2','t6','t7','r3','f3']);
 const corReal=(f,nv)=>new THREE.Color(nv>=4?REAL.novo:nv===3?REAL.fundo:nv===2?REAL.trat:nv===1?REAL.reboco:(PAST_VERDE.has(f.id)?REAL.pastVerde:REAL.pastMost));
 
 // ---------- cena ----------

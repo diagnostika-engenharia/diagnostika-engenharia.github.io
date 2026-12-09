@@ -76,10 +76,11 @@ function etapaAlternar(pref,k,o,s){
 // Pastilha A (escura) do piso ao teto, cerca de 52 m; pastilha B (clara) só abaixo da janela, 16 andares:
 // oposta 1,85 m/andar (29,6 m), piscina 1,26 (20,2), rua 1,71 (27,4), churrasqueira 1,73 (27,7).
 const BASE_KEY='obra-base-areas';
-let BASE='projeto'; try{if(!SO_LEITURA) BASE=localStorage.getItem(BASE_KEY)||'projeto'}catch(e){}
+// Sempre abre na base oficial (projeto), igual ao link de visualização; o croqui só vale enquanto escolhido na tela (09/12/2026).
+let BASE='projeto';
 // Guarda os valores do croqui em f.croqui e aplica a base escolhida. Faixa sem medida no projeto fica com a área do croqui.
 function aplicarBase(lista,b){
-  if(b){BASE=b; try{localStorage.setItem(BASE_KEY,b)}catch(e){}}
+  if(b){BASE=b; try{localStorage.removeItem(BASE_KEY)}catch(e){}}
   lista.forEach(f=>{
     if(!f.croqui) f.croqui={c:f.c,a:f.a,esc:f.esc,conf:f.conf};
     const o=f.croqui, p=PROJ_ORIG[f.id];
